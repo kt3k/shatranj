@@ -66,7 +66,7 @@ const en: Dict = {
   "pieces.crystal": "Rock crystal",
   "pieces.calligraphy": "Calligraphy",
   "pieces.nights": "Arabian Nights",
-  "pieces.western": "Chess",
+  "pieces.lustre": "Lustre tiles",
   "pieces.minimal": "Clear",
   "board.aria":
     "Shatranj board. Use arrow keys to move the cursor and Enter to pick up or place a piece.",
@@ -348,7 +348,7 @@ const ja: Dict = {
   "pieces.crystal": "水晶",
   "pieces.calligraphy": "書",
   "pieces.nights": "千夜一夜",
-  "pieces.western": "チェス風",
+  "pieces.lustre": "ラスター彩",
   "pieces.minimal": "見やすい",
   "board.aria":
     "シャトランジの盤。矢印キーでカーソルを動かし、Enter で駒を持ち上げる・置く。",
@@ -620,7 +620,7 @@ const ar: Dict = {
   "pieces.crystal": "بلّور صخري",
   "pieces.calligraphy": "خط",
   "pieces.nights": "ألف ليلة",
-  "pieces.western": "شطرنج حديث",
+  "pieces.lustre": "خزف ذو بريق معدني",
   "pieces.minimal": "واضح",
   "board.aria":
     "رقعة الشطرنج. استخدم مفاتيح الأسهم لتحريك المؤشر، و Enter لرفع القطعة أو وضعها.",
@@ -898,7 +898,7 @@ const fa: Dict = {
   "pieces.crystal": "دُرّ کوهی",
   "pieces.calligraphy": "خوشنویسی",
   "pieces.nights": "هزار و یک شب",
-  "pieces.western": "شطرنج امروزی",
+  "pieces.lustre": "زرین‌فام",
   "pieces.minimal": "خوانا",
   "board.aria":
     "صفحهٔ شطرنج. با کلیدهای جهت‌نما مکان‌نما را جابه‌جا کنید و با Enter مهره را بردارید یا بگذارید.",

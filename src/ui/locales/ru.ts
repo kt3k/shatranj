@@ -22,7 +22,7 @@ export const ru: Dict = {
   "pieces.crystal": "Горный хрусталь",
   "pieces.calligraphy": "Каллиграфия",
   "pieces.nights": "1001 ночь",
-  "pieces.western": "Шахматы",
+  "pieces.lustre": "Люстровые изразцы",
   "pieces.minimal": "Чёткие",
   "board.aria":
     "Доска шатранджа. Перемещайте курсор стрелками; Enter — взять или поставить фигуру.",

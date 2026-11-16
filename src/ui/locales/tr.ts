@@ -22,7 +22,7 @@ export const tr: Dict = {
   "pieces.crystal": "Kaya kristali",
   "pieces.calligraphy": "Hat",
   "pieces.nights": "Binbir Gece",
-  "pieces.western": "Satranç",
+  "pieces.lustre": "Lüster çini",
   "pieces.minimal": "Sade",
   "board.aria":
     "Şatranc tahtası. İmleci ok tuşlarıyla hareket ettir, taşı almak ya da bırakmak için Enter'a bas.",

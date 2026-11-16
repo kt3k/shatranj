@@ -22,7 +22,7 @@ export const zh: Dict = {
   "pieces.crystal": "水晶",
   "pieces.calligraphy": "书法",
   "pieces.nights": "一千零一夜",
-  "pieces.western": "国际象棋",
+  "pieces.lustre": "虹彩釉砖",
   "pieces.minimal": "清晰",
   "board.aria": "沙特兰兹棋盘。用方向键移动光标，按 Enter 拿起或放下棋子。",
   "square.piece": "{square} {side}{piece}",

@@ -23,7 +23,7 @@ export const de: Dict = {
   "pieces.crystal": "Bergkristall",
   "pieces.calligraphy": "Kalligrafie",
   "pieces.nights": "1001 Nacht",
-  "pieces.western": "Schach",
+  "pieces.lustre": "Lüsterfliesen",
   "pieces.minimal": "Klar",
   "board.aria":
     "Schatrandsch-Brett. Bewege den Cursor mit den Pfeiltasten; mit Enter nimmst du eine Figur auf oder setzt sie ab.",

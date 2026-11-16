@@ -22,7 +22,7 @@ export const ko: Dict = {
   "pieces.crystal": "수정",
   "pieces.calligraphy": "서예",
   "pieces.nights": "천일야화",
-  "pieces.western": "체스",
+  "pieces.lustre": "러스터 타일",
   "pieces.minimal": "선명하게",
   "board.aria":
     "샤트란지 판. 화살표 키로 커서를 움직이고 Enter로 기물을 들거나 놓으세요.",

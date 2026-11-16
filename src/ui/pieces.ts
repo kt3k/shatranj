@@ -58,38 +58,20 @@ const pedestal = (type: number, y = 79, h = 10) =>
   }" height="${h}" rx="4"/>`;
 
 /*
- * Western chess silhouettes (drawn for this site): for players who know
- * chess. The firzān gets a small coronet, the fīl a mitre (the bishop
- * descends from it), the shāh a domed crown with an orb.
+ * Lustre tiles: lustre glaze was invented in 9th-century Abbasid Iraq.
+ * Each piece is an eight-pointed star tile (cream tin glaze for ivory,
+ * cobalt for ebony) with the default piece painted on it in gold lustre.
  */
-const WESTERN: Record<number, string> = {
-  [SHAH]: `<path class="pc-body" d="M33 80 Q36 60 41 49 L59 49 Q64 60 67 80 Z"/>
-     <rect class="pc-body" x="36" y="44" width="28" height="6" rx="2.5"/>
-     <path class="pc-body" d="M37 45 Q33 31 40 26 Q50 21 60 26 Q67 31 63 45 Z"/>
-     <rect class="pc-body" x="47" y="11" width="6" height="12" rx="1"/>
-     <circle class="pc-body" cx="50" cy="10" r="5.5"/>`,
-  [FERZ]: `<path class="pc-body" d="M35 80 Q38 63 43 52 L57 52 Q62 63 65 80 Z"/>
-     <rect class="pc-body" x="38" y="47" width="24" height="6" rx="2.5"/>
-     <path class="pc-body" d="M38 48 L34 28 L43 38 L50 24 L57 38 L66 28 L62 48 Z"/>
-     <circle class="pc-body" cx="34" cy="26" r="3.5"/>
-     <circle class="pc-body" cx="50" cy="21" r="3.5"/>
-     <circle class="pc-body" cx="66" cy="26" r="3.5"/>`,
-  [ALFIL]:
-    `<path class="pc-body" d="M37 80 Q39 67 44 59 L56 59 Q61 67 63 80 Z"/>
-     <rect class="pc-body" x="39" y="54" width="22" height="6" rx="2.5"/>
-     <path class="pc-body" d="M50 20 Q64 31 61 44 Q58 53 50 55 Q42 53 39 44 Q36 31 50 20 Z"/>
-     <path class="pc-cut" d="M54.5 30 L45.5 41"/>
-     <circle class="pc-body" cx="50" cy="16" r="4"/>`,
-  [FARAS]:
-    `<path class="pc-body" d="M33 80 Q32 64 42 54 Q35 54 30 52 Q26 46 31 40 Q38 31 45 22 L47 13 L53 20 Q69 25 68 47 Q67 64 66 80 Z"/>
-     <circle class="pc-eye" cx="47" cy="30" r="2.6"/>`,
-  [RUKH]: `<path class="pc-body" d="M34 80 L36 46 L64 46 L66 80 Z"/>
-     <path class="pc-body" d="M31 47 V28 H39 V34 H46 V28 H54 V34 H61 V28 H69 V47 Z"/>`,
-  [BAIDAQ]:
-    `<path class="pc-body" d="M37 80 Q39 65 45 57 L55 57 Q61 65 63 80 Z"/>
-     <rect class="pc-body" x="40" y="52" width="20" height="6" rx="2.5"/>
-     <circle class="pc-body" cx="50" cy="43" r="9"/>`,
-};
+const STAR8 =
+  "M50 4 L64 22 L83 17 L78 36 L96 50 L78 64 L83 83 L64 78 L50 96 L36 78 L17 83 L22 64 L4 50 L22 36 L17 17 L36 22Z";
+function lustre(type: number): string {
+  const emblem = BODY[type]
+    .replace(/class="pc-(body|band)"/g, 'class="pc-emblem"');
+  return `<path class="pc-body" d="${STAR8}" transform="translate(5 6) scale(0.9)"/>
+     <g transform="translate(22.5 26) scale(0.55)">${emblem}${
+    pedestal(type).replace('class="pc-body"', 'class="pc-emblem"')
+  }</g>`;
+}
 
 /*
  * Arabian Nights shadow puppets: figures cut from card, with punched
@@ -183,7 +165,7 @@ export const PIECE_SETS = [
   "crystal",
   "calligraphy",
   "nights",
-  "western",
+  "lustre",
   "minimal",
 ] as const;
 export type PieceSet = typeof PIECE_SETS[number];
@@ -201,8 +183,8 @@ function body(type: number, set: PieceSet): string {
     case "classic":
     case "crystal": // the default shapes, cut from rock crystal
       return BODY[type] + pedestal(type);
-    case "western":
-      return WESTERN[type] + pedestal(type);
+    case "lustre":
+      return lustre(type);
     case "nights":
       return NIGHTS[type] +
         `<rect class="pc-body" x="18" y="83" width="64" height="5" rx="2.5"/>`;

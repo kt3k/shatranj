@@ -1816,17 +1816,32 @@ body:has(dialog[open]) .toast-msg[popover] {
   fill: #f0c76a;
 }
 
-/* Western chess: the mitre's cut. */
-.piece .pc-cut {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
+/* Lustre tiles: glazed star tiles with a gold lustre emblem. */
+.set-lustre.piece-ivory .pc-body {
+  fill: #f6eedb;
+  stroke: #8a6a3a;
 }
-.piece-ivory .pc-cut {
-  stroke: var(--ivory-stroke);
+.set-lustre.piece-ebony .pc-body {
+  fill: #1f3f8f;
+  stroke: #0d1d47;
 }
-.piece-ebony .pc-cut {
-  stroke: var(--ebony-line);
+.dark .set-lustre.piece-ebony .pc-body {
+  stroke: #c9a25a;
+}
+.set-lustre .pc-emblem {
+  stroke: none;
+}
+.set-lustre.piece-ivory .pc-emblem {
+  fill: #a8701c;
+}
+.set-lustre.piece-ebony .pc-emblem {
+  fill: #f0c76a;
+}
+.set-lustre.piece-ivory .pc-eye {
+  fill: #f6eedb;
+}
+.set-lustre.piece-ebony .pc-eye {
+  fill: #1f3f8f;
 }
 
 /* Arabian Nights: card cut-outs, ivory paper and black shadow figures. */

@@ -22,7 +22,7 @@ export const cop: Dict = {
   "pieces.crystal": "ⲕⲣⲩⲥⲧⲁⲗⲗⲟⲥ",
   "pieces.calligraphy": "ⲥϩⲁⲓ",
   "pieces.nights": "ϣⲟ ⲛ̄ⲟⲩϣⲏ",
-  "pieces.western": "ϣⲁⲧⲣⲁⲛϫ ⲙ̄ⲃⲣⲣⲉ",
+  "pieces.lustre": "ⲡⲗⲓⲛⲑⲟⲥ ⲉⲧⲣ̄ⲟⲩⲟⲉⲓⲛ",
   "pieces.minimal": "ⲉϥⲟⲩⲟⲛϩ",
   "board.aria":
     "ⲡⲡⲓⲛⲁⲝ ⲙ̄ⲡϣⲁⲧⲣⲁⲛϫ. ⲁⲣⲓⲭⲣⲱ ⲛ̄ⲛ̄ⲥⲟⲧⲉ ⲉⲕⲓⲙ ⲙ̄ⲡⲥⲏⲙⲉⲓⲟⲛ, ⲁⲩⲱ ⲛ̄ Enter ⲉϥⲓ ⲏ ⲉⲕⲱ ⲛ̄ⲟⲩⲯⲏⲫⲟⲥ.",

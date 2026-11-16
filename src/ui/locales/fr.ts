@@ -22,7 +22,7 @@ export const fr: Dict = {
   "pieces.crystal": "Cristal de roche",
   "pieces.calligraphy": "Calligraphie",
   "pieces.nights": "Mille et une nuits",
-  "pieces.western": "Échecs",
+  "pieces.lustre": "Céramique lustrée",
   "pieces.minimal": "Lisible",
   "board.aria":
     "Échiquier de shatranj. Utilisez les flèches pour déplacer le curseur et Entrée pour prendre ou poser une pièce.",
