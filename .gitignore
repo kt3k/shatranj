@@ -3,3 +3,4 @@ dist/
 .DS_Store
 app/ios/Shatranj.xcodeproj/
 app/ios/Sources/Info.plist
+store-screenshots/

@@ -110,6 +110,31 @@ TestFlight
 事前に、Identifiers に `io.github.kt3k.shatranj` を登録し、App Store Connect で
 そのバンドル ID のアプリを作成しておく。
 
+## ストア用スクリーンショット
+
+`deno task screenshots` で、App Store 用のスクリーンショットを英語・日本語で各 5
+枚、 `store-screenshots/` に書き出す（git 管理外）。
+
+| フォルダ     | サイズ    | App Store Connect の枠                                |
+| ------------ | --------- | ----------------------------------------------------- |
+| `iPhone-6.3` | 1206×2622 | iPhone with Dynamic Island (medium display)。**必須** |
+| `iPhone-6.9` | 1320×2868 | iPhone with Dynamic Island (large display)。任意      |
+| `iPad-13`    | 2064×2752 | iPad 13-inch display。iPad 対応なので**必須**         |
+
+`deno task screenshots phone63-ja`
+のように、機種（`phone63`・`phone`・`ipad`）と 言語を 1
+組だけ指定もできる。画像は PNG で、アルファチャンネルなし（Apple の要件）。
+
+- Web 版をビルドし、エンジン同士の対局（シード固定で毎回同じ）を作り、アプリ内
+  として動かした画面（偽の gawa ホストで棋譜を保持）を撮って、見出しを付ける。
+- 必要なもの：Playwright 用の
+  Chromium（`deno run -A npm:playwright@1.63.0 install
+  chromium`）、日本語の見出し用に
+  Noto CJK フォント（例：`apt-get install
+  fonts-noto-cjk`）。
+- 見出しは `scripts/store_screenshots.ts` の `CAPTIONS`、掲載文の下書きは
+  [`app-store-listing.md`](app-store-listing.md)。
+
 ## iOS アプリを実機で動かす
 
 [`app/ios`](../app/ios) は gawa を使った最小のアプリシェル (XcodeGen +
