@@ -133,6 +133,44 @@ Works completely offline. No ads, no account, and no data collected.
 
 ## App Review notes
 
+Reply to App Review (Guideline 2.1, Information Needed) and the Notes field of
+"App Review Information". Attach the screen recording to the reply.
+
 ```text
-Shatranj is a medieval chess game (shatranj) played against a computer opponent. The app is fully self-contained: the game, the computer opponent and the game analysis run on the device, and no remote code or content is loaded. It needs no account and makes no network requests. Game records are stored in the app's own storage; PGN files can be opened with the app ("Open in Shatranj") and are imported into the records. No sign-in is required.
+1. Screen recording
+The attached recording was made on a physical iPhone running the latest iOS. It starts at the Home Screen, launches the app and shows the usual flow: playing a game against the computer, a hint and an undo, starting a new game with another opponent, reviewing a game, the game records (open, share, export), the rules, and the settings (language, appearance, piece designs). The app has no accounts, no user-generated content and no paid content.
+
+2. Purpose and target audience
+Shatranj is the medieval chess of the Islamic world, played at the court of the Abbasid caliphs in 9th-century Baghdad and the ancestor of modern chess. The app lets anyone play it against a computer opponent with five strength levels, learn its rules, and review their games. It is for chess and board game players, beginners curious about the history of chess, and anyone interested in the history and culture of the medieval Middle East. It offers a faithful, playable version of a game that is otherwise only described in books, with explanations of every piece, in 12 languages.
+
+3. How to use the main features
+No login, setup or network is needed. The app opens on a game in progress, with you playing Ivory (the light pieces).
+- Play: tap one of your pieces, then one of the highlighted squares. The computer replies.
+- Hint / Undo / Flip: buttons under the board.
+- New game: choose your side and one of five opponents (Aladdin = easiest ... Jinn = strongest).
+- Review: in the move list, tap "Review" (or "Review this game" when a game ends) to see mistakes, better moves, an evaluation graph and accuracy.
+- Records (scroll icon, top right): every game is saved automatically. Open, share as a link, export as PGN, delete, or import PGN.
+- Rules (book icon): how each piece moves.
+- Settings (gear icon): language, light/dark appearance, and six piece designs.
+Sample file: to test importing, open Records > "Paste PGN" and paste this game (or open a .pgn file containing it from Files with "Open in Shatranj"):
+
+[Event "Shatranj game"]
+[White "You"]
+[Black "Ja'far"]
+[Result "0-1"]
+[Variant "Shatranj"]
+
+1. a3 Nc6 2. e3 Nh6 3. Ke2 a6 4. Nc3 a5 5. Ed3 f6 6. Na4 Ne5 7. Nc5 b6 8. Nb7 Ra7 9. Nxa5 bxa5 10. Kf1 Nc4 11. Ra2 Rb7 12. g3 a4 13. Ra1 Nxd2+ 14. Ke2 Nc4 15. c3 Rxb2+ 16. Kf1 Nd2+ 17. Ke1 Nb3 18. Rb1 Nc5 19. Ra1 Nxd3+ 20. Kf1 Rxf2# 0-1
+
+4. External services
+None. The game, the computer opponent and the analysis all run on the device. The app makes no network requests and uses no third-party services, SDKs, analytics, advertising, authentication, payment or AI services. All content is bundled in the app; no remote code is loaded. Game records are stored only on the device.
+
+5. Regional differences
+None. The app works the same in all regions. The interface language follows the device language (12 languages) and can be changed in Settings; the content is otherwise identical everywhere.
+
+6. Regulated industry / third-party material
+Not applicable. The app is a game and contains no protected third-party material. The rules of shatranj are centuries old; the computer opponents are named after characters of the public-domain Arabian Nights and historical figures. All artwork was made for the app. Fonts (SIL Open Font License) and code libraries (MIT / ISC licenses) are used under their licenses, which are shown in the app under Rules > Licenses.
+
+7. In-App Purchase
+None. The app is free, with no in-app purchases, subscriptions or advertising.
 ```
