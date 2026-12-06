@@ -83,6 +83,33 @@ Android Studio で `app/android` を開いてもよい。デバッグビルド�
 デザインを変えたら上のすべてを作り直す (PNG は SVG をブラウザで描画して
 書き出し、アルファチャンネルを外す)。
 
+## App Store へのリリース（Mac なし）
+
+`.github/workflows/ios-release.yml`（Actions → ios release → Run workflow）が、
+署名付きでアーカイブして App Store Connect にアップロードする。数分〜30 分ほどで
+TestFlight
+に表示され、そこから実機で確認したり、審査に提出するビルドとして選べる。
+
+- ランナーは `macos-26`（Xcode 26 / iOS 26 SDK。2026 年 4
+  月以降のアップロード要件）。
+- 署名は Xcode のクラウド署名で、証明書とプロファイルは API
+  キーで自動作成・再利用 する。リポジトリには証明書を置かない。
+- ビルド番号は `<実行番号>.<再実行回数>` で、実行ごとに必ず増える。
+- 「version」入力で App Store に表示するバージョンを指定できる（空なら
+  `app/ios/project.yml` の `MARKETING_VERSION`）。
+
+必要なリポジトリの Secrets:
+
+| Secret          | 内容                                                            |
+| --------------- | --------------------------------------------------------------- |
+| `ASC_KEY_ID`    | App Store Connect API のチームキーの Key ID（アクセスは Admin） |
+| `ASC_ISSUER_ID` | Issuer ID                                                       |
+| `ASC_KEY_P8`    | `AuthKey_<Key ID>.p8` の中身                                    |
+| `APPLE_TEAM_ID` | Team ID                                                         |
+
+事前に、Identifiers に `io.github.kt3k.shatranj` を登録し、App Store Connect で
+そのバンドル ID のアプリを作成しておく。
+
 ## iOS アプリを実機で動かす
 
 [`app/ios`](../app/ios) は gawa を使った最小のアプリシェル (XcodeGen +
