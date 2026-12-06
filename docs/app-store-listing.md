@@ -46,13 +46,13 @@ board game,medieval,strategy,arabian nights,baghdad,abbasid,history,persian,chat
 **Description** [4000]
 
 ```text
-Shatranj is the chess of the medieval Islamic world. It came to Baghdad from Persia and flourished at the court of the Abbasid caliphs, where masters such as al-ʿAdlī and aṣ-Ṣūlī wrote the first books on the game. Its pieces are older and gentler than in modern chess: the firzān steps one square diagonally, the fīl leaps two, and a bare king loses.
+Shatranj is the chess of the medieval Islamic world. It came to Baghdad from Persia and flourished at the court of the Abbasid caliphs, where masters such as al-Adli and as-Suli wrote the first books on the game. Its pieces are older and gentler than in modern chess: the firzan steps one square diagonally, the fil leaps two, and a bare king loses.
 
 PLAY FIVE OPPONENTS FROM THE ARABIAN NIGHTS
 • Aladdin, the street urchin who just learned the moves
-• Masrūr, the caliph's bold sword-bearer
-• Jaʿfar, the clever vizier
-• Hārūn al-Rashīd, the caliph himself
+• Masrur, the caliph's bold sword-bearer
+• Ja'far, the clever vizier
+• Harun al-Rashid, the caliph himself
 • the Jinn of the lamp, who few mortals can hold to a draw
 
 LEARN FROM EVERY MOVE
