@@ -9,7 +9,7 @@ options:
 packages:
   Gawa:
     url: https://github.com/kt3k/gawa
-    revision: a531c2fe99c1022a3e2e400fcd3d3c425d3008b8
+    revision: f0c9c7f76659455879cdc22f2912e0daac356914
 targets:
   Shatranj:
     type: application

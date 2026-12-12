@@ -451,7 +451,7 @@
     }
   },
   "remote": {
-    "https://raw.githubusercontent.com/kt3k/gawa/a531c2fe99c1022a3e2e400fcd3d3c425d3008b8/web/mod.ts": "e7a928f6eb56b049631fb8c9ad85f20e83c42671c93e466f909f2c847cd0babc"
+    "https://raw.githubusercontent.com/kt3k/gawa/f0c9c7f76659455879cdc22f2912e0daac356914/web/mod.ts": "e60585ad8708becb678dc219935a4d9b72155538ac94c1c34838ee07b18761bf"
   },
   "workspace": {
     "dependencies": [
