@@ -6,14 +6,34 @@ plugins {
 
 android {
     namespace = "io.github.kt3k.shatranj"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.kt3k.shatranj"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Google Play requires API 36 for new apps and updates (from 2026-08-31).
+        targetSdk = 36
+        // Release builds pass -PversionCode=<n> -PversionName=<x.y> (see
+        // .github/workflows/android-release.yml); every Play upload needs a
+        // higher versionCode than the last.
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("versionName") as String?) ?: "1.0"
+    }
+
+    // The Play upload key. Google re-signs what reaches users (Play App
+    // Signing); this key only proves an upload is ours. Read from the
+    // environment so it never lives in the repository; without it the
+    // release build is left unsigned.
+    val keystore = System.getenv("ANDROID_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystore != null) {
+            create("upload") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildFeatures {
@@ -23,6 +43,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keystore != null) signingConfig = signingConfigs.getByName("upload")
         }
     }
 
