@@ -59,24 +59,34 @@ async function call<T>(
   contentType = "application/json",
 ): Promise<T> {
   const raw = body instanceof Uint8Array || typeof body === "string";
-  const res = await fetch(url, {
-    method,
-    headers: {
-      authorization: `Bearer ${token}`,
-      ...(body ? { "content-type": contentType } : {}),
-    },
-    body: body === undefined
-      ? undefined
-      : raw
-      ? body as BodyInit
-      : JSON.stringify(body),
-  });
-  const text = await res.text();
-  if (!res.ok) {
-    throw new Error(`${method} ${url.replace(API, "")}: ${res.status} ${text}`);
+  // 5xx (UNAVAILABLE and the like) is retried with backoff, as Google asks.
+  for (let attempt = 0;; attempt++) {
+    const res = await fetch(url, {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        ...(body ? { "content-type": contentType } : {}),
+      },
+      body: body === undefined
+        ? undefined
+        : raw
+        ? body as BodyInit
+        : JSON.stringify(body),
+    });
+    const text = await res.text();
+    if (res.ok) return (text ? JSON.parse(text) : {}) as T;
+    const where = `${method} ${url.replace(API, "").replace(UPLOAD, "")}`;
+    if (res.status >= 500 && attempt < RETRIES.length) {
+      console.warn(`${where}: ${res.status}, retrying in ${RETRIES[attempt]}s`);
+      await new Promise((r) => setTimeout(r, RETRIES[attempt] * 1000));
+      continue;
+    }
+    throw new Error(`${where}: ${res.status} ${text}`);
   }
-  return (text ? JSON.parse(text) : {}) as T;
 }
+
+/** Seconds to wait before each retry of a 5xx response. */
+const RETRIES = Deno.env.get("PLAY_API_ROOT") ? [0, 0] : [5, 20, 60];
 
 /** Runs `work` in a new edit, then commits it or (dry run) validates and
  *  discards it. */
