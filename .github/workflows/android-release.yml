@@ -1,8 +1,8 @@
 name: android release
 
 # Builds Shatranj.aab for Google Play, signed with the upload key, and keeps
-# it as a run artifact. With the PLAY_SERVICE_ACCOUNT_JSON secret set and a
-# track chosen, it also uploads the bundle to that Play Console track.
+# it as a run artifact. With a track chosen, it also uploads the bundle to
+# that Play Console track (`deno task play bundle`).
 # See docs/app-packaging.md ("Google Play へのリリース").
 #
 # Secrets:
@@ -10,8 +10,11 @@ name: android release
 #   ANDROID_KEYSTORE_PASSWORD  its store password
 #   ANDROID_KEY_ALIAS          the key's alias (e.g. "upload")
 #   ANDROID_KEY_PASSWORD       the key's password
-#   PLAY_SERVICE_ACCOUNT_JSON  optional: a service account with release
-#                              access to the app in Play Console
+# Variables (for the upload; written by kt3kstudio/iac):
+#   PLAY_WORKLOAD_IDENTITY_PROVIDER, PLAY_SERVICE_ACCOUNT, PLAY_PACKAGE_NAME
+#   Keyless: GitHub's OIDC token is exchanged for the service account's
+#   short-lived token, for runs on main only. The service account needs
+#   release rights for the app in Play Console.
 
 on:
   workflow_dispatch:
@@ -21,7 +24,7 @@ on:
         required: false
         default: ""
       track:
-        description: "Upload to this Play track (needs PLAY_SERVICE_ACCOUNT_JSON)"
+        description: "Upload to this Play track (runs on main only)"
         type: choice
         options: [none, internal, alpha, beta, production]
         default: none
@@ -37,6 +40,7 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   release:
@@ -48,7 +52,8 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PROVIDER: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.PLAY_SERVICE_ACCOUNT }}
           TRACK: ${{ inputs.track }}
         run: |
           missing=""
@@ -56,11 +61,11 @@ jobs:
           [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
           [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
           [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
-          if [ "$TRACK" != none ] && [ -z "$PLAY" ]; then
-            missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
+          if [ "$TRACK" != none ] && { [ -z "$PROVIDER" ] || [ -z "$ACCOUNT" ]; }; then
+            missing="$missing vars.PLAY_WORKLOAD_IDENTITY_PROVIDER/vars.PLAY_SERVICE_ACCOUNT"
           fi
           if [ -n "$missing" ]; then
-            echo "::error::Missing repository secrets:$missing"
+            echo "::error::Missing repository secrets/variables:$missing"
             exit 1
           fi
 
@@ -126,15 +131,23 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      - id: auth
+        if: inputs.track != 'none'
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
       - name: Upload to Google Play
         if: inputs.track != 'none'
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: io.github.kt3k.shatranj
-          releaseFiles: out/Shatranj.aab
-          track: ${{ inputs.track }}
-          status: ${{ inputs.status }}
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PLAY_PACKAGE_NAME: ${{ vars.PLAY_PACKAGE_NAME }}
+          TRACK: ${{ inputs.track }}
+          STATUS: ${{ inputs.status }}
+        run: deno task play bundle out/Shatranj.aab --track "$TRACK" --status "$STATUS" --commit
 
       - name: Summary
         env:

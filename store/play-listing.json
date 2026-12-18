@@ -1,0 +1,13 @@
+{
+  "$comment": "Google Play store listing, uploaded by scripts/play.ts (play listing workflow). Limits: title 30, shortDescription 80, fullDescription 4000 characters.",
+  "en-US": {
+    "title": "Shatranj – Old Arabic Chess",
+    "shortDescription": "The chess of 9th-century Baghdad, against five Arabian Nights opponents.",
+    "fullDescription": "Shatranj is the chess of the medieval Islamic world. It came to Baghdad from Persia and flourished at the court of the Abbasid caliphs, where masters such as al-Adli and as-Suli wrote the first books on the game. Its pieces are older and gentler than in modern chess: the firzan steps one square diagonally, the fil leaps two, and a bare king loses.\n\nPlay five opponents from the Arabian Nights\n• Aladdin, the street urchin who just learned the moves\n• Masrur, the caliph's bold sword-bearer\n• Ja'far, the clever vizier\n• Harun al-Rashid, the caliph himself\n• the Jinn of the lamp, who few mortals can hold to a draw\n\nLearn from every move\n• Review a game to see your mistakes, the better move, and an evaluation graph\n• Accuracy for both sides, and hints when you are stuck\n• Step back through any game move by move\n\nKeep every game\n• Every game is saved on your device automatically\n• Share a game as a short link or a PGN file\n• Open PGN files from your files, email or other apps\n\nMade with care\n• Six piece designs: Abbasid ivory, rock crystal, Kufic calligraphy, Arabian Nights shadow puppets, lustre tiles, and a high-contrast set\n• 12 languages, including Arabic, Persian and Coptic\n• The rules of shatranj, piece by piece, built in\n• Light and dark themes, screen reader support, phones and tablets\n\nWorks completely offline. No ads, no account, and no data collected."
+  },
+  "ja-JP": {
+    "title": "シャトランジ – アラビアの古いチェス",
+    "shortDescription": "9世紀バグダードのチェスを、千夜一夜の5人と。オフライン・広告なし。",
+    "fullDescription": "シャトランジは、中世イスラーム世界のチェスです。ペルシアからバグダードに伝わり、アッバース朝のカリフの宮廷で栄えました。アル＝アドリーやアッ＝スーリーといった名手が、最初の棋書を著しています。駒は現代のチェスより古く穏やかで、宰相（フィルザーン）は斜めに1マス、象（フィール）は斜めに2マス跳び、王だけが残ったら負けになります。\n\n千夜一夜の5人と対戦\n・アラジン：駒の動かし方を覚えたばかりの路地の少年\n・マスルール：大胆だが脇の甘い、カリフの剣持ち\n・ジャアファル：堅実に指す、切れ者の宰相\n・ハールーン・アッラシード：シャトランジを愛したカリフその人\n・ジン：引き分けに持ち込める人間もわずかな、ランプの精\n\n一手ずつ振り返る\n・対局を分析して、悪手、より良い手、評価のグラフを表示\n・両者の正確さ、困ったときのヒント\n・どの対局も一手ずつさかのぼれる\n\n対局はすべて棋譜に\n・対局は端末に自動で保存\n・短いリンクや PGN ファイルで共有\n・ファイルやメール、他のアプリの PGN を開いて取り込み\n\n細部まで\n・6種類の駒デザイン：アッバース朝の象牙、水晶、クーフィー体の書、千夜一夜の影絵、ラスター彩、見やすいセット\n・アラビア語、ペルシア語、コプト語を含む12言語\n・駒ごとのルール解説つき\n・ライト／ダーク表示、スクリーンリーダー対応、スマートフォンとタブレットに対応\n\n完全オフラインで動作します。広告なし、アカウント不要、データの収集もありません。"
+  }
+}

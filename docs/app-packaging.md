@@ -42,7 +42,7 @@ GitHub Actions の `android app` ワークフローが、main への push と手
 ## Android アプリをローカルでビルドする
 
 [`app/android`](../app/android) は gawa を使った最小のアプリシェル (Kotlin、
-minSdk 24 / targetSdk 35)。gawa の Android ライブラリは
+minSdk 24 / targetSdk 36)。gawa の Android ライブラリは
 `app/android/gradle.properties` の `gawaRevision` のコミットを初回ビルド時に
 `app/android/.gawa/` へ clone してソースからビルドする。この `gawaRevision`、
 web の `deno.json` の `gawa`、iOS の `project.yml` の `revision`
@@ -110,10 +110,59 @@ TestFlight
 事前に、Identifiers に `io.github.kt3k.shatranj` を登録し、App Store Connect で
 そのバンドル ID のアプリを作成しておく。
 
+## Google Play へのリリース
+
+Google Play の配信は、アップロード鍵で署名した AAB と、鍵なしの認証 (Workload
+Identity Federation) で行う。認証まわりの設定は
+[kt3kstudio/iac](https://github.com/kt3kstudio/iac) の Terraform が作り、
+このリポジトリの Actions 変数 `PLAY_WORKLOAD_IDENTITY_PROVIDER`・
+`PLAY_SERVICE_ACCOUNT`・`PLAY_PACKAGE_NAME` に書き込む。サービスアカウントを
+使えるのは main で動くワークフローだけ。
+
+| ワークフロー      | すること                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `android release` | 署名済み `Shatranj.aab` をビルドして成果物に残す。トラックを選ぶとそこへアップロード                  |
+| `play listing`    | Play 用スクリーンショット・グラフィックを作り、`store/play-listing.json` の掲載文と一緒にアップロード |
+
+どちらも Actions → ワークフロー → Run workflow で手動実行する。`play listing` は
+`commit` を付けないと Google の検証だけで何も変えない。
+
+アップロード鍵 (一度だけ作る。なくすと Play Console で鍵のリセット申請が要る):
+
+```sh
+keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+base64 -i upload.jks | pbcopy   # ANDROID_KEYSTORE_BASE64 に貼る
+```
+
+| Secret                      | 中身                              |
+| --------------------------- | --------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | `upload.jks` を base64 にしたもの |
+| `ANDROID_KEYSTORE_PASSWORD` | キーストアのパスワード            |
+| `ANDROID_KEY_ALIAS`         | `upload`                          |
+| `ANDROID_KEY_PASSWORD`      | 鍵のパスワード                    |
+
+順番:
+
+1. Play Console でアプリを作る。
+2. iac で `terraform apply` し、出力のサービスアカウントを Play Console の
+   「ユーザーと権限」で招待する (このアプリだけ、リリースと掲載情報の編集)。
+3. `android release` (トラック `none`) の `Shatranj.aab` を、最初の 1 回だけ
+   Play Console から手でアップロードする (API は最初の 1 件を受け付けない)。
+4. 以降は `android release` でトラックを選ぶ / `play listing` を流す。
+5. API がない項目 (コンテンツのレーティング、アプリのコンテンツ、国と価格) は
+   [`play-store-listing.md`](play-store-listing.md) の回答で Console に入れる。
+
+ローカルからは
+`PLAY_ACCESS_TOKEN=$(gcloud auth print-access-token
+--impersonate-service-account=<メール>) deno task play listing`
+でも動く
+(自分のアカウントにそのサービスアカウントのトークン作成者ロールが要る)。
+
 ## ストア用スクリーンショット
 
-`deno task screenshots` で、App Store 用のスクリーンショットを英語・日本語で各 5
-枚、 `store-screenshots/` に書き出す（git 管理外）。
+`deno task screenshots` で、ストア用のスクリーンショットを英語・日本語で各 5
+枚、 `store-screenshots/` に書き出す（git 管理外）。`deno task screenshots ios`
+/ `android` でストアごとにも作れる。
 
 | フォルダ     | サイズ    | App Store Connect の枠                                |
 | ------------ | --------- | ----------------------------------------------------- |
@@ -121,8 +170,14 @@ TestFlight
 | `iPhone-6.9` | 1320×2868 | iPhone with Dynamic Island (large display)。任意      |
 | `iPad-13`    | 2064×2752 | iPad 13-inch display。iPad 対応なので**必須**         |
 
+| フォルダ        | サイズ                     | Google Play の枠                         |
+| --------------- | -------------------------- | ---------------------------------------- |
+| `Play-phone`    | 1242×2208 (9:16)           | スマートフォン                           |
+| `Play-tablet`   | 1440×2560 (9:16)           | 7 インチ・10 インチタブレット (同じ画像) |
+| `Play-graphics` | 1024×500 (言語別)・512×512 | フィーチャーグラフィック・アプリアイコン |
+
 `deno task screenshots phone63-ja`
-のように、機種（`phone63`・`phone`・`ipad`）と 言語を 1
+のように、機種（`phone63`・`phone`・`ipad`・`play`・`tablet`）と 言語を 1
 組だけ指定もできる。画像は PNG で、アルファチャンネルなし（Apple の要件）。
 
 - Web 版をビルドし、エンジン同士の対局（シード固定で毎回同じ）を作り、アプリ内

@@ -1,0 +1,82 @@
+name: play listing
+
+# Generates the Google Play screenshots and graphics
+# (`deno task screenshots android`) and uploads them with the store text in
+# store/play-listing.json (`deno task play listing`). Without "commit" the
+# upload is only validated by Google; the images are kept as an artifact
+# either way.
+#
+# Authenticates without a key, through Workload Identity Federation: the
+# repository variables PLAY_WORKLOAD_IDENTITY_PROVIDER and
+# PLAY_SERVICE_ACCOUNT come from kt3kstudio/iac, and that service account
+# needs "Edit store listing" for the app in Play Console. Only runs on main
+# are allowed to use it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Apply the changes in Play Console (otherwise validate only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: play-edit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check variables
+        env:
+          PROVIDER: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$PROVIDER" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::Repository variables PLAY_WORKLOAD_IDENTITY_PROVIDER / PLAY_SERVICE_ACCOUNT are not set (terraform apply in kt3kstudio/iac)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - name: Install Deno
+        run: |
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+      - run: deno install
+      - name: Install Chromium and CJK fonts
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fonts-noto-cjk
+          deno run -A npm:playwright@1.63.0 install --with-deps chromium
+
+      - name: Screenshots and graphics
+        run: deno task screenshots android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-images-${{ github.run_number }}
+          path: |
+            store-screenshots/Play-phone
+            store-screenshots/Play-tablet
+            store-screenshots/Play-graphics
+          retention-days: 30
+          if-no-files-found: error
+
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Upload to Google Play
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PLAY_PACKAGE_NAME: ${{ vars.PLAY_PACKAGE_NAME }}
+          COMMIT: ${{ inputs.commit }}
+        run: deno task play listing $([ "$COMMIT" = true ] && echo --commit)

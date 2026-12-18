@@ -1,13 +1,22 @@
 /**
- * App Store screenshots, in English and Japanese, five each, with a caption
- * above the app screen:
+ * Store screenshots, in English and Japanese, five each, with a caption
+ * above the app screen.
+ *
+ * App Store:
  *   iPhone 6.3" 1206×2622  (required: "Dynamic Island, medium display")
  *   iPhone 6.9" 1320×2868  (optional: "Dynamic Island, large display")
  *   iPad 13"    2064×2752  (required when the app supports iPad)
+ * Google Play (9:16; scripts/play.ts uploads them):
+ *   phone       1242×2208
+ *   tablet      1440×2560  (both the 7" and the 10" slots)
+ *   feature graphic 1024×500, icon 512×512
  *
  *   deno task screenshots              # all of them
+ *   deno task screenshots ios          # App Store sizes only
+ *   deno task screenshots android      # Google Play sizes and graphics
  *   deno task screenshots phone63-ja   # one device/language
- *                                      # (phone63, phone, ipad × en, ja)
+ *                                      # (phone63, phone, ipad, play,
+ *                                      #  tablet × en, ja; or graphics)
  *
  * Builds the web app, plays the games shown in the shots with the engine
  * (seeded, so the result is the same every time), serves dist/, drives the
@@ -28,7 +37,7 @@ const RAW = `${OUT}/_raw`; // not a dot folder: serveDir hides those
 const PORT = 8137;
 const ONLY = Deno.args[0];
 
-type Dev = "phone63" | "phone" | "ipad";
+type Dev = keyof typeof DEVICES;
 type Lang = "en" | "ja";
 
 const CAPTIONS: Record<string, Record<Lang, [string, string]>> = {
@@ -74,6 +83,9 @@ const DEVICES = {
     padTop: 53,
     radius: 24,
     keep: 874,
+    // Phone layout: the board and the review card are far apart, so the
+    // review shot stitches the two together.
+    stitch: true,
   },
   // Optional larger iPhone ("large display", iPhone 17 Pro Max): 1320×2868.
   phone: {
@@ -89,6 +101,7 @@ const DEVICES = {
     radius: 26,
     // Height of the app screen to keep (the iPad page ends above the fold).
     keep: 956,
+    stitch: true,
   },
   ipad: {
     folder: "iPad-13",
@@ -101,8 +114,42 @@ const DEVICES = {
     padTop: 62,
     radius: 28,
     keep: 1120,
+    stitch: false,
+  },
+  // Google Play phone, 9:16: 1242×2208.
+  play: {
+    folder: "Play-phone",
+    viewport: { width: 414, height: 736 },
+    dpr: 3,
+    top: 168,
+    frameW: 362,
+    h1: 27,
+    p: 13.6,
+    padTop: 44,
+    radius: 22,
+    keep: 736,
+    stitch: true,
+  },
+  // Google Play tablet, 9:16: 1440×2560 (fits the 7" and 10" slots).
+  tablet: {
+    folder: "Play-tablet",
+    viewport: { width: 720, height: 1280 },
+    dpr: 2,
+    top: 200,
+    frameW: 640,
+    h1: 38,
+    p: 18.5,
+    padTop: 60,
+    radius: 26,
+    keep: 1280,
+    stitch: true,
   },
 } as const;
+
+const GROUPS: Record<string, readonly Dev[]> = {
+  ios: ["phone63", "phone", "ipad"],
+  android: ["play", "tablet"],
+};
 
 // ------------------------------------------------------------ games
 
@@ -319,7 +366,7 @@ async function capture(dev: Dev, lang: Lang) {
     await bad.click();
     await sleep(p, 600);
   }
-  if (dev !== "ipad") {
+  if (d.stitch) {
     // The board and the review card are far apart on a phone: keep both.
     const top = await p.locator("#top-player").boundingBox();
     const bottom = await p.locator("#bottom-player").boundingBox();
@@ -377,7 +424,7 @@ async function compose(dev: Dev, lang: Lang) {
   await Deno.mkdir(`${OUT}/${d.folder}`, { recursive: true });
   for (const [name, caps] of Object.entries(CAPTIONS)) {
     const [title, sub] = caps[lang];
-    const parts = dev !== "ipad" && name === "3-review"
+    const parts = d.stitch && name === "3-review"
       ? ["3-review-board", "3-review-card"]
       : [name];
     // Fit the screen(s) into the frame: full width, or smaller when stacked
@@ -451,15 +498,94 @@ async function compose(dev: Dev, lang: Lang) {
   await ctx.close();
 }
 
+// ------------------------------------------------------------ Play graphics
+
+const TITLES: Record<Lang, [string, string]> = {
+  en: ["Shatranj", "The chess of the Abbasid court"],
+  ja: ["シャトランジ", "アッバース朝の宮廷のチェス"],
+};
+
+/** Google Play's feature graphic (1024×500, per language) and icon (512). */
+async function graphics() {
+  const dir = `${OUT}/Play-graphics`;
+  await Deno.mkdir(dir, { recursive: true });
+  await Deno.copyFile(
+    "app/ios/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+    `${RAW}/icon.png`,
+  );
+  const icon = `${ORIGIN}/_raw/icon.png`;
+  const ctx = await browser.newContext({
+    viewport: { width: 512, height: 512 },
+  });
+  const page = await ctx.newPage();
+  await page.setContent(
+    `<!doctype html><body style="margin:0"><img src="${icon}" style="display:block;width:512px;height:512px">`,
+    { waitUntil: "networkidle" },
+  );
+  await page.screenshot({ path: `${dir}/icon-512.png` });
+  console.log(`  ${dir}/icon-512.png`);
+
+  await page.setViewportSize({ width: 1024, height: 500 });
+  for (const lang of ["en", "ja"] as const) {
+    const [title, sub] = TITLES[lang];
+    const font = lang === "ja"
+      ? '"Noto Serif CJK JP", serif'
+      : "Marcellus, serif";
+    const subFont = lang === "ja"
+      ? '"Noto Sans CJK JP", sans-serif'
+      : "Inter, sans-serif";
+    await page.setContent(
+      `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="${ORIGIN}/fonts.css">
+<style>
+  html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+  body{background:radial-gradient(90% 120% at 30% 0%,#22407f 0%,#0d1a3a 55%,#070b16 100%);position:relative;
+    display:flex;align-items:center;gap:56px;padding:0 0 0 120px;box-sizing:border-box}
+  .star{position:absolute;fill:#d19936}
+  img{width:220px;height:220px;border-radius:48px;box-shadow:0 18px 50px rgba(0,0,0,.55);border:2px solid rgba(232,184,90,.6)}
+  h1{margin:0;color:#fbf6ea;font-family:${font};font-weight:${
+        lang === "ja" ? 600 : 400
+      };font-size:${lang === "ja" ? 64 : 76}px;line-height:1.1;letter-spacing:${
+        lang === "ja" ? "0.06em" : "0.02em"
+      }}
+  .rule{width:96px;height:2px;margin:22px 0;background:linear-gradient(90deg,#d19936,transparent)}
+  p{margin:0;color:#e8b85a;font-family:${subFont};font-size:26px;letter-spacing:.02em}
+</style></head><body>
+<svg class="star" style="width:520px;right:-140px;top:-170px;opacity:.1" viewBox="0 0 100 100"><path d="${STAR}"/></svg>
+<svg class="star" style="width:260px;right:150px;bottom:-150px;opacity:.06" viewBox="0 0 100 100"><path d="${STAR}"/></svg>
+<img src="${icon}">
+<div><h1>${title}</h1><div class="rule"></div><p>${sub}</p></div>
+</body></html>`,
+      { waitUntil: "networkidle" },
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const broken = await page.evaluate(() =>
+      [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)
+    );
+    if (broken.length) throw new Error(`images did not load: ${broken}`);
+    const file = `${dir}/feature-graphic_${lang}.png`;
+    await page.screenshot({ path: file });
+    console.log(`  ${file}`);
+  }
+  await ctx.close();
+}
+
 // ------------------------------------------------------------ main
 
-for (const dev of ["phone63", "phone", "ipad"] as const) {
+const devs = ONLY && GROUPS[ONLY]
+  ? GROUPS[ONLY]
+  : Object.keys(DEVICES) as Dev[];
+for (const dev of devs) {
   for (const lang of ["en", "ja"] as const) {
-    if (ONLY && ONLY !== `${dev}-${lang}`) continue;
+    if (ONLY && !GROUPS[ONLY] && ONLY !== `${dev}-${lang}`) continue;
     console.log(`Capturing ${dev}-${lang}…`);
     await capture(dev, lang);
     await compose(dev, lang);
   }
+}
+if (!ONLY || ONLY === "android" || ONLY === "graphics") {
+  console.log("Play graphics…");
+  await graphics();
 }
 await browser.close();
 await server.shutdown();
