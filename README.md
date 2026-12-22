@@ -3,6 +3,10 @@
 Play **shatranj** — the medieval chess of the Abbasid court of Baghdad — against
 the computer, right in your browser.
 
+- Play on the web: https://kt3k.github.io/shatranj/
+- Android:
+  [Google Play](https://play.google.com/store/apps/details?id=io.github.kt3k.shatranj)
+
 - Five opponents, from _Aladdin_ to _Hārūn al-Rashīd_ and the _Jinn_
 - Authentic rules: firzān, fīl (alfil), bare king, stalemate wins
 - Engine runs in a Web Worker (alpha-beta, transposition table, quiescence)
