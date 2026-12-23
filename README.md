@@ -6,6 +6,7 @@ the computer, right in your browser.
 - Play on the web: https://kt3k.github.io/shatranj/
 - Android:
   [Google Play](https://play.google.com/store/apps/details?id=io.github.kt3k.shatranj)
+- iOS: [App Store](https://apps.apple.com/app/id6843600844)
 
 - Five opponents, from _Aladdin_ to _Hārūn al-Rashīd_ and the _Jinn_
 - Authentic rules: firzān, fīl (alfil), bare king, stalemate wins
