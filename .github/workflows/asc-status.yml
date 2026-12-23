@@ -1,0 +1,24 @@
+name: asc status
+
+# Prints the App Store review status (versions, review submissions, age
+# rating declaration) from the App Store Connect API. Read only.
+# Uses the same secrets as ios-release.yml.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Deno
+        run: |
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+      - name: Show the review status
+        run: deno task asc-status
