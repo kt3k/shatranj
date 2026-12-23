@@ -161,6 +161,42 @@ for (const info of infos.data) {
   }
 }
 
+section("Availability");
+const avail = await tryGet(`/v1/apps/${app.id}/appAvailabilityV2`);
+if (avail?.data) {
+  console.log(
+    `  availableInNewTerritories=${avail.data.attributes.availableInNewTerritories}`,
+  );
+  const on: string[] = [];
+  const off: string[] = [];
+  let next: string | null =
+    `/v2/appAvailabilities/${avail.data.id}/territoryAvailabilities?include=territory&limit=200`;
+  while (next) {
+    const page: Res & { links?: { next?: string } } = await get(next);
+    for (const t of page.data) {
+      const code = t.relationships?.territory?.data?.id ?? "?";
+      (t.attributes.available ? on : off).push(
+        `${code}${
+          t.attributes.contentStatuses?.length
+            ? `(${t.attributes.contentStatuses.join("/")})`
+            : ""
+        }`,
+      );
+    }
+    next = page.links?.next ? page.links.next.replace(API, "") : null;
+  }
+  console.log(
+    `  available in ${on.length}; CHN ${
+      on.some((c) => c.startsWith("CHN")) ? "AVAILABLE" : "not available"
+    }`,
+  );
+  console.log(`  not available: ${off.join(" ") || "-"}`);
+  const flagged = on.filter((c) => c.includes("("));
+  if (flagged.length) {
+    console.log(`  with content statuses: ${flagged.join(" ")}`);
+  }
+}
+
 section("Agreements, App Privacy, App Review messages");
 console.log(
   "  Not exposed by the App Store Connect API; check them in the web UI.",
