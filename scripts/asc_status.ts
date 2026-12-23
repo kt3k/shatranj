@@ -191,9 +191,17 @@ if (avail?.data) {
     }`,
   );
   console.log(`  not available: ${off.join(" ") || "-"}`);
-  const flagged = on.filter((c) => c.includes("("));
-  if (flagged.length) {
-    console.log(`  with content statuses: ${flagged.join(" ")}`);
+  const counts = new Map<string, number>();
+  for (const c of on) {
+    const st = c.match(/\((.*)\)/)?.[1] ?? "-";
+    counts.set(st, (counts.get(st) ?? 0) + 1);
+  }
+  if (counts.size) {
+    console.log(
+      `  content statuses: ${
+        [...counts].map(([k, n]) => `${k} ×${n}`).join(", ")
+      }`,
+    );
   }
 }
 
