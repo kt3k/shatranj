@@ -7,6 +7,7 @@
     "check": "deno run -A scripts/check_gawa_pin.ts && deno run -A scripts/gen_host.ts --check && deno check src/ scripts/ && deno lint && deno fmt --check",
     "gen": "deno run -A scripts/gen_host.ts",
     "bump-gawa": "deno run -A scripts/bump_gawa.ts",
+    "installs": "deno run --allow-env --allow-net=api.appstoreconnect.apple.com,storage.googleapis.com scripts/installs.ts",
     "asc-status": "deno run --allow-env --allow-net=api.appstoreconnect.apple.com scripts/asc_status.ts",
     "play": "deno run --allow-env --allow-read --allow-net=androidpublisher.googleapis.com,localhost scripts/play.ts",
     "screenshots": "deno run -A scripts/store_screenshots.ts"

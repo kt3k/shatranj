@@ -1,0 +1,65 @@
+name: installs
+
+# Prints install counts from the store reports. Read only.
+#
+# Google Play: the installs CSVs that Play Console exports to Cloud Storage,
+# read by the app's service account (keyless, Workload Identity Federation).
+# Needs the PLAY_* variables set by kt3kstudio/iac, including
+# PLAY_REPORTS_BUCKET, and "View app information and download bulk reports"
+# for the service account in Play Console.
+#
+# App Store: daily Sales and Trends reports. Needs the ASC_* secrets and the
+# ASC_VENDOR_NUMBER variable (also set by kt3kstudio/iac).
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: First day of the App Store report (YYYY-MM-DD).
+        required: false
+        default: ""
+
+jobs:
+  play:
+    if: vars.PLAY_REPORTS_BUCKET != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Deno
+        run: |
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/devstorage.read_only
+      - name: Google Play installs
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PLAY_REPORTS_BUCKET: ${{ vars.PLAY_REPORTS_BUCKET }}
+          PLAY_PACKAGE_NAME: ${{ vars.PLAY_PACKAGE_NAME }}
+        run: deno task installs play
+
+  ios:
+    if: vars.ASC_VENDOR_NUMBER != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Deno
+        run: |
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+      - name: App Store installs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_VENDOR_NUMBER: ${{ vars.ASC_VENDOR_NUMBER }}
+          ASC_SINCE: ${{ inputs.since }}
+        run: deno task installs ios
